@@ -78,6 +78,98 @@ void GPIO_config(void)
 }
 
 
+
+//-----------------------------------------
+// LEITURA DO TECLADO
+//-----------------------------------------
+
+uint8_t KEYPAD_read(void)
+{
+	uint8_t tColumns;
+
+	for (uint8_t row = 0; row < 4; row++)
+	{
+		// Todas as linhas como entradas
+		DDRC &= ~(1 << DDC0);
+		DDRC &= ~(1 << DDC1);
+		DDRC &= ~(1 << DDC2);
+		DDRC &= ~(1 << DDC3);
+
+		// Seleciona uma linha como saida
+		if (row == 0)
+		DDRC |= (1 << DDC0);
+
+		else if (row == 1)
+		DDRC |= (1 << DDC1);
+
+		else if (row == 2)
+		DDRC |= (1 << DDC2);
+
+		else
+		DDRC |= (1 << DDC3);
+
+		// Linha selecionada em nivel baixo
+		PORTC &= ~(1 << PORTC0);
+		PORTC &= ~(1 << PORTC1);
+		PORTC &= ~(1 << PORTC2);
+		PORTC &= ~(1 << PORTC3);
+
+		_delay_us(10);
+		
+		// Leitura das colunas
+		tColumns = PINB;
+
+		if (!(tColumns & (1 << PINB0)))
+		{
+			DDRC &= ~(1 << DDC0);
+			DDRC &= ~(1 << DDC1);
+			DDRC &= ~(1 << DDC2);
+			DDRC &= ~(1 << DDC3);
+			
+			return gKeypad[row][0];
+		}
+
+		if (!(tColumns & (1 << PINB1)))
+		{
+			DDRC &= ~(1 << DDC0);
+			DDRC &= ~(1 << DDC1);
+			DDRC &= ~(1 << DDC2);
+			DDRC &= ~(1 << DDC3);
+			
+			return gKeypad[row][1];
+		}
+
+		if (!(tColumns & (1 << PINB2)))
+		{
+			DDRC &= ~(1 << DDC0);
+			DDRC &= ~(1 << DDC1);
+			DDRC &= ~(1 << DDC2);
+			DDRC &= ~(1 << DDC3);
+
+			return gKeypad[row][2];
+		}
+
+		if (!(tColumns & (1 << PINB3)))
+		{
+			DDRC &= ~(1 << DDC0);
+			DDRC &= ~(1 << DDC1);
+			DDRC &= ~(1 << DDC2);
+			DDRC &= ~(1 << DDC3);
+
+			return gKeypad[row][3];
+		}
+	}
+
+	// Todas as linhas em alta impedancia
+	DDRC &= ~(1 << DDC0);
+	DDRC &= ~(1 << DDC1);
+	DDRC &= ~(1 << DDC2);
+	DDRC &= ~(1 << DDC3);
+
+	return NO_KEY;
+}
+
+
 int main(void)
 {
     while(1)
