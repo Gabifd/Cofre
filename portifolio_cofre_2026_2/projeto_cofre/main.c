@@ -11,7 +11,52 @@
  *
  */ 
 
+#define F_CPU 16000000
+
 #include <xc.h>
+#include <util/delay.h>
+
+
+//-----------------------------------------
+// CONFIGURACAO DOS GPIO
+//-----------------------------------------
+
+void GPIO_config(void)
+{
+	// PC0 a PC3 como entradas inicialmente
+	DDRC &= ~(1 << DDC0);
+	DDRC &= ~(1 << DDC1);
+	DDRC &= ~(1 << DDC2);
+	DDRC &= ~(1 << DDC3);
+
+	// Pull-ups internos desabilitados
+	PORTC &= ~(1 << PORTC0);
+	PORTC &= ~(1 << PORTC1);
+	PORTC &= ~(1 << PORTC2);
+	PORTC &= ~(1 << PORTC3);
+
+	// PB0 a PB3 como entradas
+	DDRB &= ~(1 << DDB0);
+	DDRB &= ~(1 << DDB1);
+	DDRB &= ~(1 << DDB2);
+	DDRB &= ~(1 << DDB3);
+
+	// Pull-ups internos desabilitados
+	// O circuito possui pull-ups externos
+	PORTB &= ~(1 << PORTB0);
+	PORTB &= ~(1 << PORTB1);
+	PORTB &= ~(1 << PORTB2);
+	PORTB &= ~(1 << PORTB3);
+
+	// PD0 e PD1 como saidas para LEDs
+	DDRD |= (1 << DDD0);
+	DDRD |= (1 << DDD1);
+
+	// LEDs apagados
+	PORTD &= ~(1 << PORTD0);
+	PORTD &= ~(1 << PORTD1);
+}
+
 
 int main(void)
 {
@@ -20,6 +65,4 @@ int main(void)
         //TODO:: Please write your application code 
     }
 }
-
-/* 1. Utilizar as teclas do teclado 4x4 para inserção da senha numérica (2 pontos)
 
