@@ -16,6 +16,26 @@
 #include <xc.h>
 #include <util/delay.h>
 
+//-----------------------------------------
+// DEFINICOES
+//-----------------------------------------
+
+#define PASSWORD_SIZE 6
+
+#define KEY_DELETE 13
+#define KEY_ENTER  14
+#define NO_KEY     255
+
+// Mapeamento do teclado
+const uint8_t gKeypad[4][4] =
+{
+	{1,  2,  3, 10},
+	{4,  5,  6, 11},
+	{7,  8,  9, 12},
+	{13, 0, 14, 15}
+};
+
+
 
 //-----------------------------------------
 // CONFIGURACAO DOS GPIO
