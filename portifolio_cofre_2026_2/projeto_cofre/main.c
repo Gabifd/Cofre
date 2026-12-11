@@ -11,9 +11,10 @@
  *
  */ 
 
-#define F_CPU 16000000
+#define F_CPU 16000000UL
 
 #include <xc.h>
+#include <stdint.h>
 #include <util/delay.h>
 
 //-----------------------------------------
@@ -26,6 +27,18 @@
 #define KEY_ENTER  14
 #define NO_KEY     255
 
+// Pinos do LCD
+#define LCD_RS PD2
+#define LCD_E  PD3
+
+// Senha cadastrada
+uint8_t gPassword[PASSWORD_SIZE] = {1, 2, 3, 4, 5, 6};
+
+// Senha digitada
+uint8_t gInputPassword[PASSWORD_SIZE];
+
+uint8_t gPasswordCounter = 0;
+
 // Mapeamento do teclado
 const uint8_t gKeypad[4][4] =
 {
@@ -35,6 +48,153 @@ const uint8_t gKeypad[4][4] =
 	{13, 0, 14, 15}
 };
 
+
+//-----------------------------------------
+// LCD - ENVIO DE 4 BITS
+//-----------------------------------------
+
+void LCD_write4bits(uint8_t pData)
+{
+	// Limpa os pinos D4, D5, D6 e D7
+	PORTD &= ~(1 << PORTD4);
+	PORTD &= ~(1 << PORTD5);
+	PORTD &= ~(1 << PORTD6);
+	PORTD &= ~(1 << PORTD7);
+
+	// Envia o bit 0 para D4
+	if (pData & 0x01)
+	PORTD |= (1 << PORTD4);
+
+	// Envia o bit 1 para D5
+	if (pData & 0x02)
+	PORTD |= (1 << PORTD5);
+
+	// Envia o bit 2 para D6
+	if (pData & 0x04)
+	PORTD |= (1 << PORTD6);
+
+	// Envia o bit 3 para D7
+	if (pData & 0x08)
+	PORTD |= (1 << PORTD7);
+
+	// Pulso no pino Enable
+	PORTD |= (1 << LCD_E);
+	_delay_us(1);
+
+	PORTD &= ~(1 << LCD_E);
+	_delay_us(50);
+}
+
+
+//-----------------------------------------
+// LCD - ENVIO DE COMANDOS E CARACTERES
+//-----------------------------------------
+
+void LCD_send(uint8_t pData, uint8_t pRS)
+{
+	// RS = 0: comando
+	// RS = 1: caractere
+
+	if (pRS)
+	PORTD |= (1 << LCD_RS);
+	else
+	PORTD &= ~(1 << LCD_RS);
+
+	// Envia os quatro bits mais significativos
+	LCD_write4bits(pData >> 4);
+
+	// Envia os quatro bits menos significativos
+	LCD_write4bits(pData & 0x0F);
+
+	if (pData == 0x01 || pData == 0x02)
+	_delay_ms(2);
+}
+
+
+//-----------------------------------------
+// LCD - FUNCOES DE UTILIZACAO
+//-----------------------------------------
+
+void LCD_command(uint8_t pCommand)
+{
+	LCD_send(pCommand, 0);
+}
+
+
+void LCD_writeChar(char pChar)
+{
+	LCD_send(pChar, 1);
+}
+
+
+void LCD_writeString(const char *pString)
+{
+	while (*pString)
+	{
+		LCD_writeChar(*pString);
+		pString++;
+	}
+}
+
+
+void LCD_clear(void)
+{
+	LCD_command(0x01);
+}
+
+
+void LCD_setCursor(uint8_t pRow, uint8_t pColumn)
+{
+	if (pRow == 0)
+	LCD_command(0x80 + pColumn);
+	else
+	LCD_command(0xC0 + pColumn);
+}
+
+
+//-----------------------------------------
+// LCD - INICIALIZACAO
+//-----------------------------------------
+
+void LCD_config(void)
+{
+	// PD2 a PD7 como saidas
+	DDRD |= (1 << DDD2);
+	DDRD |= (1 << DDD3);
+	DDRD |= (1 << DDD4);
+	DDRD |= (1 << DDD5);
+	DDRD |= (1 << DDD6);
+	DDRD |= (1 << DDD7);
+
+	PORTD &= ~(1 << LCD_RS);
+	PORTD &= ~(1 << LCD_E);
+
+	_delay_ms(40);
+
+	// Inicializacao do LCD em modo de 4 bits
+	LCD_write4bits(0x03);
+	_delay_ms(5);
+
+	LCD_write4bits(0x03);
+	_delay_us(150);
+
+	LCD_write4bits(0x03);
+	_delay_us(150);
+
+	LCD_write4bits(0x02);
+
+	// Configuracao: 4 bits, duas linhas, matriz 5x8
+	LCD_command(0x28);
+
+	// Display ligado, cursor desligado
+	LCD_command(0x0C);
+
+	// Incrementa cursor automaticamente
+	LCD_command(0x06);
+
+	// Limpa o display
+	LCD_clear();
+}
 
 
 //-----------------------------------------
@@ -76,7 +236,6 @@ void GPIO_config(void)
 	PORTD &= ~(1 << PORTD0);
 	PORTD &= ~(1 << PORTD1);
 }
-
 
 
 //-----------------------------------------
@@ -170,11 +329,171 @@ uint8_t KEYPAD_read(void)
 }
 
 
-int main(void)
+//-----------------------------------------
+// ATUALIZA A SENHA NO LCD
+//-----------------------------------------
+
+void LCD_updatePassword(void)
 {
-    while(1)
-    {
-        //TODO:: Please write your application code 
-    }
+	LCD_setCursor(0, 0);
+	LCD_writeString("Senha digitada:");
+
+	LCD_setCursor(1, 0);
+
+	// Mostra os numeros digitados
+	for (uint8_t i = 0; i < PASSWORD_SIZE; i++)
+	{
+		if (i < gPasswordCounter)
+		{
+			LCD_writeChar('0' + gInputPassword[i]);
+		}
+		else
+		{
+			LCD_writeChar(' ');
+		}
+	}
 }
 
+
+//-----------------------------------------
+// ADICIONA NUMERO
+//-----------------------------------------
+
+void PASSWORD_add(uint8_t pNumber)
+{
+	if (gPasswordCounter < PASSWORD_SIZE)
+	{
+		gInputPassword[gPasswordCounter] = pNumber;
+		gPasswordCounter++;
+	}
+
+	LCD_updatePassword();
+}
+
+
+//-----------------------------------------
+// APAGA ULTIMO NUMERO
+//-----------------------------------------
+
+void PASSWORD_delete(void)
+{
+	if (gPasswordCounter > 0)
+	{
+		gPasswordCounter--;
+
+		gInputPassword[gPasswordCounter] = 0;
+	}
+
+	LCD_updatePassword();
+}
+
+
+//-----------------------------------------
+// LIMPA SENHA
+//-----------------------------------------
+
+void PASSWORD_clear(void)
+{
+	for (uint8_t i = 0; i < PASSWORD_SIZE; i++)
+	{
+		gInputPassword[i] = 0;
+	}
+
+	gPasswordCounter = 0;
+}
+
+
+//-----------------------------------------
+// COMPARA SENHAS
+//-----------------------------------------
+
+uint8_t PASSWORD_check(void)
+{
+	if (gPasswordCounter != PASSWORD_SIZE)
+	return 0;
+
+	for (uint8_t i = 0; i < PASSWORD_SIZE; i++)
+	{
+		if (gInputPassword[i] != gPassword[i])
+		return 0;
+	}
+
+	return 1;
+}
+
+
+//-----------------------------------------
+// PROGRAMA PRINCIPAL
+//-----------------------------------------
+
+int main(void)
+{
+	uint8_t tKey;
+
+	GPIO_config();
+
+	LCD_config();
+
+	LCD_updatePassword();
+
+	while (1)
+	{
+		tKey = KEYPAD_read();
+
+		if (tKey != NO_KEY)
+		
+		{
+			// Tecla de apagar
+			if (tKey == KEY_DELETE)
+			{
+				PASSWORD_delete();
+			}
+			
+			// Tecla ENTER
+			
+			else if (tKey == KEY_ENTER)
+			{
+				LCD_clear();
+
+				if (PASSWORD_check())
+				{
+					LCD_writeString("Senha correta");
+
+					PORTD |= (1 << PORTD0);
+					PORTD &= ~(1 << PORTD1);
+				}
+				else
+				{
+					LCD_writeString("Senha incorreta");
+
+					PORTD |= (1 << PORTD1);
+					PORTD &= ~(1 << PORTD0);
+				}
+
+				_delay_ms(1500);
+
+				// Desliga os LEDs
+				PORTD &= ~(1 << PORTD0);
+				PORTD &= ~(1 << PORTD1);
+
+				PASSWORD_clear();
+
+				LCD_updatePassword();
+			}
+
+			// Teclas numericas
+			else if (tKey <= 9)
+			{
+				PASSWORD_add(tKey);
+			}
+
+			// Aguarda a tecla ser solta
+			while (KEYPAD_read() != NO_KEY)
+			{
+				_delay_ms(10);
+			}
+
+			_delay_ms(30);
+		}
+	}
+}
