@@ -34,6 +34,10 @@
 
 <item itemtype="Oscope" CircId="Oscope-86" mainComp="false" Show_id="false" Show_Val="false" Pos="284,44" rotation="0" hflip="1" vflip="1" label="Oscope-86" idLabPos="-90,-100" labelrot="0" valLabPos="-16,20" valLabRot="0" Basic_X="135 _px" Basic_Y="135 _px" BufferSize="600000" connectGnd="true" InputImped="10 MΩ" TimDiv="1000000000" TimPos="0,0,0,0," VolDiv="1,1,1,1," Tunnels=",,,," Trigger="4" Filter="0.1 V" AutoSC="4" Tracks="2" HideCh="false,false,false,false," VolPos="0,0,0,0," />
 
+<item itemtype="AudioOut" CircId="AudioOut-108" mainComp="false" Show_id="false" Show_Val="false" Pos="136,-88" rotation="0" hflip="1" vflip="1" label="AudioOut-108" idLabPos="-20,-36" labelrot="0" valLabPos="-16,20" valLabRot="0" Buzzer="true" Impedance="8 kΩ" Frequency="1 kHz" />
+
+<item itemtype="Ground" CircId="Ground-109" mainComp="false" Show_id="false" Show_Val="false" Pos="96,-40" rotation="0" hflip="1" vflip="1" label="Ground-109" idLabPos="-16,8" labelrot="0" valLabPos="-16,20" valLabRot="0" />
+
 <item itemtype="Node" CircId="Node-35" mainComp="false" Pos="-4,100" />
 
 <item itemtype="Node" CircId="Node-36" mainComp="false" Pos="-12,100" />
@@ -133,5 +137,9 @@
 <item itemtype="Connector" uid="Connector-308" startpinid="Node-103-2" endpinid="m328 TQFP-1-PORTB2" pointList="-12,12,-12,0" />
 
 <item itemtype="Connector" uid="Connector-290" startpinid="KeyPad-25-Pin4" endpinid="Node-38-1" pointList="-304,268,-304,296,-28,296,-28,100" />
+
+<item itemtype="Connector" uid="Connector-317" startpinid="AudioOut-108-lPin" endpinid="m328 TQFP-1-PORTB4" pointList="120,-96,44,-96,44,0,4,0" />
+
+<item itemtype="Connector" uid="Connector-318" startpinid="AudioOut-108-rPin" endpinid="Ground-109-Gnd" pointList="120,-88,96,-88,96,-56" />
 
 </circuit>

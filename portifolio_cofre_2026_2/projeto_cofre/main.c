@@ -31,6 +31,9 @@
 #define LCD_RS PD2
 #define LCD_E  PD3
 
+//Pino Buzzer
+#define BUZZER_PIN PB4
+
 // Senha cadastrada
 uint8_t gPassword[PASSWORD_SIZE] = {1, 2, 3, 4, 5, 6};
 
@@ -235,6 +238,12 @@ void GPIO_config(void)
 	// LEDs apagados
 	PORTD &= ~(1 << PORTD0);
 	PORTD &= ~(1 << PORTD1);
+	
+	 // Define o pino Buzzer PB4 como saída
+	DDRB |= (1 << DDB4);
+
+	 // Buzzer inicialmente desligado
+	PORTB &= ~(1 << BUZZER_PIN);
 }
 
 
@@ -336,7 +345,7 @@ uint8_t KEYPAD_read(void)
 void LCD_updatePassword(void)
 {
 	LCD_setCursor(0, 0);
-	LCD_writeString("Senha digitada:");
+	LCD_writeString("Inserir Senha");
 
 	LCD_setCursor(1, 0);
 
@@ -421,6 +430,21 @@ uint8_t PASSWORD_check(void)
 	return 1;
 }
 
+//-----------------------------------------
+// Função Gera beep do buzzer - recebe duração (ms) a. Tecla pressionada, 1 bip curto b. Senha incorreta, 1 bip longo c. Senha correta, 3 bips curtos
+//-----------------------------------------
+
+void BUZZER_beep(uint16_t duration)
+{
+	PORTB |= (1 << BUZZER_PIN);
+
+	for (uint16_t i = 0; i < duration; i++)
+	{
+		_delay_ms(1);
+	}
+
+	PORTB &= ~(1 << BUZZER_PIN);
+}
 
 //-----------------------------------------
 // PROGRAMA PRINCIPAL
@@ -443,6 +467,8 @@ int main(void)
 		if (tKey != NO_KEY)
 		
 		{
+			BUZZER_beep(300); // 1 bip curto - Tecla pressionada
+			
 			// Tecla de apagar
 			if (tKey == KEY_DELETE)
 			{
@@ -458,16 +484,29 @@ int main(void)
 				if (PASSWORD_check())
 				{
 					LCD_writeString("Senha correta");
-
+					_delay_ms(300);
+					LCD_clear();
+					LCD_writeString("CofreAberto");
 					PORTD |= (1 << PORTD0);
 					PORTD &= ~(1 << PORTD1);
+				
+				    for (uint8_t i = 0; i < 3; i++) // 3 bips curto para senha correta
+				    {
+					    BUZZER_beep(300);
+					    _delay_ms(100);
+				    }
+					
 				}
 				else
 				{
 					LCD_writeString("Senha incorreta");
-
+					_delay_ms(300);
+					LCD_clear();
+					LCD_writeString("Travado");
 					PORTD |= (1 << PORTD1);
 					PORTD &= ~(1 << PORTD0);
+					
+					BUZZER_beep(900); // Bip longo para senha incorreta
 				}
 
 				_delay_ms(1500);
