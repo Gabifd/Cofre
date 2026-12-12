@@ -42,6 +42,30 @@ void CLOCK_config(){
 	TIMSK0=(1<<OCIE0A);
 }
 
+void CLOCK_incHour(){
+	uint8_t tSreg = SREG;
+	cli();
+	gClockHours++;
+	if(gClockHours >= 24) {
+		gClockHours = 0;
+	}
+	gClockSeconds = 0;
+	gMilliseconds = 0;
+	SREG = tSreg;
+}
+
+void CLOCK_incMin() {
+	uint8_t tSreg = SREG;
+	cli();
+	gClockMinutes++;
+	if(gClockMinutes >= 60) {
+		gClockMinutes = 0;
+	}
+	gClockSeconds = 0;
+	gMilliseconds = 0;
+	SREG = tSreg;
+}
+
 
 uint8_t CLOCK_getHours() {
 	return gClockHours;

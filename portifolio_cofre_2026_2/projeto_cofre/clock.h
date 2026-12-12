@@ -13,5 +13,7 @@
 void CLOCK_config();
 uint8_t CLOCK_getHours();
 uint8_t CLOCK_getMinutes();
+void CLOCK_incHour();
+void CLOCK_incMin();
 
 #endif 
