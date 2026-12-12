@@ -34,6 +34,15 @@
 //Pino Buzzer
 #define BUZZER_PIN PB4
 
+// Define o maximo de tentativas (3) de digitar a senha 
+#define MAX_ATTEMPTS 3
+
+// Define bloquei de 30s caso 3 tentativas sejam atingidas (senha incorreta)
+#define LOCK_TIME 30
+
+//Declara variavel que armazena a quantidade de tentativas (senha incorreta)
+uint8_t gInvalidAttempts = 0;
+
 // Senha cadastrada
 uint8_t gPassword[PASSWORD_SIZE] = {1, 2, 3, 4, 5, 6};
 
@@ -344,6 +353,7 @@ uint8_t KEYPAD_read(void)
 
 void LCD_updatePassword(void)
 {
+	LCD_clear();
 	LCD_setCursor(0, 0);
 	LCD_writeString("Inserir Senha");
 
@@ -363,6 +373,22 @@ void LCD_updatePassword(void)
 	}
 }
 
+//-----------------------------------------
+// Mensagem que aparece no LCD sobre as tentativas restantes de inserir a senha correta.
+//-----------------------------------------
+
+void LCD_showAttempts(uint8_t remaining)
+{
+	LCD_clear();
+
+	LCD_setCursor(0, 0);
+	LCD_writeString("Tentativas");
+
+	LCD_setCursor(1, 0);
+	LCD_writeString("Restantes ");
+
+	LCD_writeChar('0' + remaining);
+}
 
 //-----------------------------------------
 // ADICIONA NUMERO
@@ -447,6 +473,37 @@ void BUZZER_beep(uint16_t duration)
 }
 
 //-----------------------------------------
+// Bloqueia Programa por 30s depois de 3 tentativas.
+//-----------------------------------------
+
+void PASSWORD_lock(void)
+{
+	for (uint8_t seconds = LOCK_TIME; seconds > 0; seconds--)
+	{
+		LCD_clear();
+
+		LCD_setCursor(0, 0);
+		LCD_writeString("Teclado bloque");
+
+		LCD_setCursor(1, 0);
+		LCD_writeString("Aguarde: ");
+
+		LCD_writeChar('0' + seconds / 10);
+		LCD_writeChar('0' + seconds % 10);
+		LCD_writeString(" s");
+
+		_delay_ms(1000); //Espera 1 segundo
+	}
+
+	// Reinicia o contador de tentativas
+	gInvalidAttempts = 0;
+
+	PASSWORD_clear();
+
+	LCD_updatePassword();
+}
+
+//-----------------------------------------
 // PROGRAMA PRINCIPAL
 //-----------------------------------------
 
@@ -499,16 +556,32 @@ int main(void)
 				}
 				else
 				{
+					// Incrementa tentativas incorretas
+					gInvalidAttempts++;
+					
 					LCD_writeString("Senha incorreta");
-					_delay_ms(300);
-					LCD_clear();
-					LCD_writeString("Travado");
-					PORTD |= (1 << PORTD1);
-					PORTD &= ~(1 << PORTD0);
 					
 					BUZZER_beep(900); // Bip longo para senha incorreta
-				}
+					
+					//PORTD |= (1 << PORTD1);
+					//PORTD &= ~(1 << PORTD0);
+					
+					_delay_ms(300);
+					
+					        // Verifica se atingiu o limite
+					        if (gInvalidAttempts >= MAX_ATTEMPTS)
+					        {
+						        PASSWORD_lock();
+					        }
+					        else
+					        {
+						        // Mostra tentativas restantes
+						        LCD_showAttempts(MAX_ATTEMPTS - gInvalidAttempts);
 
+						        _delay_ms(100);
+					        }
+				        }
+						
 				_delay_ms(1500);
 
 				// Desliga os LEDs
