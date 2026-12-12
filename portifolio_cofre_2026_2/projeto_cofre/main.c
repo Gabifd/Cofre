@@ -11,11 +11,19 @@
  *
  */ 
 
-#define F_CPU 16000000UL
+#define F_CPU 16000000
 
 #include <xc.h>
 #include <stdint.h>
 #include <util/delay.h>
+#include <avr/eeprom.h> // Biblioteca que permite o cadastro da senha direto na EEPROM
+
+/* Funções da biblioteca EEPROM
+eeprom_read_byte()	Lê um byte
+eeprom_update_byte()	Atualiza um byte
+eeprom_read_block()	Lê um conjunto de bytes
+eeprom_update_block()	Atualiza um conjunto de bytes
+*/
 
 //-----------------------------------------
 // DEFINICOES
@@ -23,9 +31,11 @@
 
 #define PASSWORD_SIZE 6
 
-#define KEY_DELETE 13
-#define KEY_ENTER  14
+#define KEY_DELETE 13 //Tecla E
+#define KEY_ENTER  14 //Tecla F
 #define NO_KEY     255
+#define KEY_CHANGE 10  // Tecla A: alterar senha
+#define KEY_CANCEL 15  // Tecla C: cancelar operação
 
 // Pinos do LCD
 #define LCD_RS PD2
@@ -43,13 +53,27 @@
 //Declara variavel que armazena a quantidade de tentativas (senha incorreta)
 uint8_t gInvalidAttempts = 0;
 
+
+//--------Definições para EEPROM-----------//
+
+// Senha armazenada na EEPROM
+uint8_t EEMEM gEepromPassword[PASSWORD_SIZE];
+
+// Identificador para verificar se a EEPROM foi inicializada
+uint8_t EEMEM gEepromMarker;
+
+#define EEPROM_MARKER 0xA5
+
+
 // Senha cadastrada
-uint8_t gPassword[PASSWORD_SIZE] = {1, 2, 3, 4, 5, 6};
+//uint8_t gPassword[PASSWORD_SIZE] = {1, 2, 3, 4, 5, 6};
+uint8_t gPassword[PASSWORD_SIZE];
 
 // Senha digitada
 uint8_t gInputPassword[PASSWORD_SIZE];
 
 uint8_t gPasswordCounter = 0;
+
 
 // Mapeamento do teclado
 const uint8_t gKeypad[4][4] =
@@ -60,6 +84,58 @@ const uint8_t gKeypad[4][4] =
 	{13, 0, 14, 15}
 };
 
+//-----------------------------------------
+// EEPROM - Função carrega senha da EEPROM para RAM - Isso permite que a senha fique armazenada mesmo quando o mic é desligado
+//-----------------------------------------
+
+void PASSWORD_load(void)
+{
+	uint8_t tValid = 1;
+
+	// Verifica se a EEPROM já foi inicializada
+	if (eeprom_read_byte(&gEepromMarker) != EEPROM_MARKER)
+	{
+		tValid = 0;
+	}
+	else
+	{
+		// Carrega a senha da EEPROM para a RAM
+		eeprom_read_block(
+		gPassword,
+		gEepromPassword,
+		PASSWORD_SIZE
+		);
+
+		// Verifica se todos os valores são dígitos válidos
+		for (uint8_t i = 0; i < PASSWORD_SIZE; i++)
+		{
+			if (gPassword[i] > 9)
+			{
+				tValid = 0;
+				break;
+			}
+		}
+	}
+
+	// Se a EEPROM não estiver inicializada ou tiver dados inválidos
+	if (!tValid)
+	{
+		uint8_t tDefaultPassword[PASSWORD_SIZE] = {1, 2, 3, 4, 5, 6}; //Por padrão a senha inicial é 123456
+
+		for (uint8_t i = 0; i < PASSWORD_SIZE; i++)
+		{
+			gPassword[i] = tDefaultPassword[i];
+		}
+
+		eeprom_update_block(
+		gPassword,
+		gEepromPassword,
+		PASSWORD_SIZE
+		);
+
+		eeprom_update_byte(&gEepromMarker, EEPROM_MARKER);
+	}
+}
 
 //-----------------------------------------
 // LCD - ENVIO DE 4 BITS
@@ -503,6 +579,159 @@ void PASSWORD_lock(void)
 	LCD_updatePassword();
 }
 
+
+
+//-----------------------------------------
+// Função recebe senha pelo teclado (cadastro)
+//-----------------------------------------
+
+uint8_t PASSWORD_readInput(uint8_t *pPassword, const char *pMessage)
+{
+	uint8_t tKey;
+	uint8_t tCounter = 0;
+
+	LCD_clear();
+	LCD_setCursor(0, 0);
+	LCD_writeString(pMessage);
+
+	LCD_setCursor(1, 0);
+
+	for (uint8_t i = 0; i < PASSWORD_SIZE; i++)
+	{
+		LCD_writeChar(' ');
+	}
+
+	while (1)
+	{
+		tKey = KEYPAD_read();
+
+		if (tKey != NO_KEY)
+		{
+			if (tKey <= 9 && tCounter < PASSWORD_SIZE)
+			{
+				pPassword[tCounter] = tKey;
+				tCounter++;
+			}
+			else if (tKey == KEY_DELETE && tCounter > 0)
+			{
+				tCounter--;
+			}
+			else if (tKey == KEY_CANCEL)
+			{
+				while (KEYPAD_read() != NO_KEY)
+				_delay_ms(10);
+
+				return 0;
+			}
+			else if (tKey == KEY_ENTER)
+			{
+				if (tCounter == PASSWORD_SIZE)
+				{
+					while (KEYPAD_read() != NO_KEY)
+					_delay_ms(10);
+
+					return 1;
+				}
+			}
+
+			// Atualiza a representação da senha
+			LCD_setCursor(1, 0);
+
+			for (uint8_t i = 0; i < PASSWORD_SIZE; i++)
+			{
+				if (i < tCounter)
+				LCD_writeChar('*');
+				else
+				LCD_writeChar(' ');
+			}
+
+			while (KEYPAD_read() != NO_KEY)
+			_delay_ms(10);
+
+			_delay_ms(30);
+		}
+	}
+}
+
+//-----------------------------------------
+// Função altera senha pelo teclado
+//-----------------------------------------
+
+
+
+void PASSWORD_change(void)
+{
+	uint8_t tCurrentPassword[PASSWORD_SIZE];
+	uint8_t tNewPassword[PASSWORD_SIZE];
+	uint8_t tConfirmPassword[PASSWORD_SIZE];
+
+	// Solicita a senha atual
+	if (!PASSWORD_readInput(tCurrentPassword, "Senha atual"))
+	return;
+
+	// Compara a senha informada com a senha cadastrada
+	uint8_t tCorrect = 1;
+
+	for (uint8_t i = 0; i < PASSWORD_SIZE; i++)
+	{
+		if (tCurrentPassword[i] != gPassword[i])
+		{
+			tCorrect = 0;
+			break;
+		}
+	}
+
+	if (!tCorrect)
+	{
+		LCD_clear();
+		LCD_writeString("Incorreta");
+		_delay_ms(1500);
+		return;
+	}
+
+	// Solicita a nova senha
+	if (!PASSWORD_readInput(tNewPassword, "Nova senha"))
+	return;
+
+	// Solicita a confirmação
+	if (!PASSWORD_readInput(tConfirmPassword, "Confirme senha"))
+	return;
+
+	// Compara a nova senha com a confirmação
+	for (uint8_t i = 0; i < PASSWORD_SIZE; i++)
+	{
+		if (tNewPassword[i] != tConfirmPassword[i])
+		{
+			LCD_clear();
+			LCD_writeString("Diferente");
+			_delay_ms(1500);
+			return;
+		}
+	}
+
+	// Atualiza a senha na RAM
+	for (uint8_t i = 0; i < PASSWORD_SIZE; i++)
+	{
+		gPassword[i] = tNewPassword[i];
+	}
+
+	// Grava a nova senha na EEPROM
+	eeprom_update_block(
+	gPassword,
+	gEepromPassword,
+	PASSWORD_SIZE
+	);
+
+	LCD_clear();
+	LCD_writeString("Senhaalterada");
+	_delay_ms(1500);
+
+	PASSWORD_clear();
+	LCD_updatePassword();
+	
+}
+
+
 //-----------------------------------------
 // PROGRAMA PRINCIPAL
 //-----------------------------------------
@@ -514,12 +743,15 @@ int main(void)
 	GPIO_config();
 
 	LCD_config();
+	
+	PASSWORD_load();
 
 	LCD_updatePassword();
 
 	while (1)
 	{
 		tKey = KEYPAD_read();
+		
 
 		if (tKey != NO_KEY)
 		
@@ -530,6 +762,12 @@ int main(void)
 			if (tKey == KEY_DELETE)
 			{
 				PASSWORD_delete();
+			}
+			
+			// Tecla para alterar senha
+			else if (tKey == KEY_CHANGE)
+			{
+				PASSWORD_change();
 			}
 			
 			// Tecla ENTER

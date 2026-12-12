@@ -1,6 +1,6 @@
 <circuit version="1.1.0-SR2" rev="260312" stepSize="1000000" stepsPS="1000000" NLsteps="100000" reaStep="1000000" animate="0" >
 
-<item itemtype="MCU" CircId="m328 TQFP-1" mainComp="false" Show_id="true" Show_Val="false" Pos="-68,-96" rotation="0" hflip="1" vflip="1" label="m328 TQFP-1" idLabPos="0,-20" labelrot="0" valLabPos="-16,20" valLabRot="0" Frequency="16 MHz" Program="../../../../../../../CofreMG/Cofre/portifolio_cofre_2026_2/projeto_cofre/Debug/projeto_cofre.hex" Auto_Load="false" saveEepr="true" Rst_enabled="false" Ext_Osc="false" Wdt_enabled="false" Clk_Out="false" varList="PINB,PINC" MainMcu="true" SerialMon="-1" />
+<item itemtype="MCU" CircId="m328 TQFP-1" mainComp="false" Show_id="true" Show_Val="false" Pos="-68,-96" rotation="0" hflip="1" vflip="1" label="m328 TQFP-1" idLabPos="0,-20" labelrot="0" valLabPos="-16,20" valLabRot="0" Frequency="16 MHz" Program="portifolio_cofre_2026_2/projeto_cofre/Debug/projeto_cofre.hex" Auto_Load="false" saveEepr="true" Rst_enabled="false" Ext_Osc="false" Wdt_enabled="false" Clk_Out="false" varList="PINB,PINC" MainMcu="true" eeprom="165,1,2,3,4,5,6," SerialMon="-1" />
 
 <item itemtype="SwitchDip" CircId="SwitchDip-3" mainComp="false" Show_id="false" Show_Val="false" Pos="-28,36" rotation="-270" hflip="1" vflip="1" label="SwitchDip-3" idLabPos="-16,-44" labelrot="0" valLabPos="-16,20" valLabRot="0" Size="4" Exclusive="false" CommonPin="false" State="255" />
 
@@ -16,7 +16,7 @@
 
 <item itemtype="Fixed Voltage" CircId="Fixed Voltage-24" mainComp="false" Show_id="false" Show_Val="false" Pos="124,100" rotation="180" hflip="1" vflip="1" label="Fixed Voltage-24" idLabPos="-64,-24" labelrot="0" valLabPos="-16,8" valLabRot="0" Voltage="5 V" Out="true" />
 
-<item itemtype="KeyPad" CircId="KeyPad-25" mainComp="false" Show_id="false" Show_Val="false" Pos="-304,196" rotation="0" hflip="1" vflip="1" label="KeyPad-25" idLabPos="-8,-16" labelrot="0" valLabPos="-16,20" valLabRot="0" Rows="4" Cols="4" Key_Labels="123A456B789DE0FG" />
+<item itemtype="KeyPad" CircId="KeyPad-25" mainComp="false" Show_id="false" Show_Val="false" Pos="-308,196" rotation="0" hflip="1" vflip="1" label="KeyPad-25" idLabPos="-8,-16" labelrot="0" valLabPos="-16,20" valLabRot="0" Rows="4" Cols="4" Key_Labels="123A456B789DE0FG" />
 
 <item itemtype="SwitchDip" CircId="SwitchDip-26" mainComp="false" Show_id="false" Show_Val="false" Pos="-160,40" rotation="-270" hflip="1" vflip="1" label="SwitchDip-26" idLabPos="-16,-44" labelrot="0" valLabPos="-16,20" valLabRot="0" Size="4" Exclusive="false" CommonPin="false" State="255" />
 
@@ -94,7 +94,7 @@
 
 <item itemtype="Connector" uid="Connector-277" startpinid="m328 TQFP-1-PORTC0" endpinid="SwitchDip-26-switch0-pinP" pointList="28,-72,36,-72,36,-148,-136,-148,-136,32" />
 
-<item itemtype="Connector" uid="Connector-64" startpinid="KeyPad-25-Pin7" endpinid="Node-35-1" pointList="-256,268,-256,272,-4,272,-4,100" />
+<item itemtype="Connector" uid="Connector-64" startpinid="KeyPad-25-Pin7" endpinid="Node-35-1" pointList="-260,268,-260,272,-4,272,-4,100" />
 
 <item itemtype="Connector" uid="Connector-65" startpinid="ResistorDip-17-resistor3-ePin6" endpinid="Node-35-0" pointList="-4,100,-4,100" />
 
@@ -110,21 +110,19 @@
 
 <item itemtype="Connector" uid="Connector-74" startpinid="ResistorDip-17-resistor0-ePin0" endpinid="Node-38-0" pointList="-28,100,-28,100" />
 
-<item itemtype="Connector" uid="Connector-266" startpinid="Diode-29-lPin" endpinid="KeyPad-25-Pin1" pointList="-128,112,-128,220,-240,220" />
+<item itemtype="Connector" uid="Connector-266" startpinid="Diode-29-lPin" endpinid="KeyPad-25-Pin1" pointList="-128,112,-128,220,-244,220" />
 
-<item itemtype="Connector" uid="Connector-267" startpinid="KeyPad-25-Pin6" endpinid="Node-36-1" pointList="-272,268,-272,280,-12,280,-12,100" />
+<item itemtype="Connector" uid="Connector-268" startpinid="Diode-28-lPin" endpinid="KeyPad-25-Pin2" pointList="-168,112,-168,236,-244,236" />
 
-<item itemtype="Connector" uid="Connector-268" startpinid="Diode-28-lPin" endpinid="KeyPad-25-Pin2" pointList="-168,112,-168,236,-240,236" />
+<item itemtype="Connector" uid="Connector-271" startpinid="KeyPad-25-Pin5" endpinid="Node-37-1" pointList="-292,268,-292,288,-20,288,-20,100" />
 
-<item itemtype="Connector" uid="Connector-271" startpinid="KeyPad-25-Pin5" endpinid="Node-37-1" pointList="-288,268,-288,288,-20,288,-20,100" />
-
-<item itemtype="Connector" uid="Connector-272" startpinid="Diode-27-lPin" endpinid="KeyPad-25-Pin3" pointList="-192,112,-192,252,-240,252" />
+<item itemtype="Connector" uid="Connector-272" startpinid="Diode-27-lPin" endpinid="KeyPad-25-Pin3" pointList="-192,112,-192,252,-244,252" />
 
 <item itemtype="Connector" uid="Connector-75" startpinid="Node-38-2" endpinid="ResistorDip-20-resistor3-ePin6" pointList="-28,100,-28,144,16,144" />
 
 <item itemtype="Connector" uid="Connector-292" startpinid="SwitchDip-26-switch0-pinN" endpinid="Diode-30-rPin" pointList="-136,56,-96,56,-96,80" />
 
-<item itemtype="Connector" uid="Connector-293" startpinid="Diode-30-lPin" endpinid="KeyPad-25-Pin0" pointList="-96,112,-96,204,-240,204" />
+<item itemtype="Connector" uid="Connector-293" startpinid="Diode-30-lPin" endpinid="KeyPad-25-Pin0" pointList="-96,112,-96,204,-244,204" />
 
 <item itemtype="Connector" uid="Connector-300" startpinid="m328 TQFP-1-PORTB1" endpinid="SwitchDip-3-switch2-pinP" pointList="-20,0,-20,28" />
 
@@ -136,10 +134,12 @@
 
 <item itemtype="Connector" uid="Connector-308" startpinid="Node-103-2" endpinid="m328 TQFP-1-PORTB2" pointList="-12,12,-12,0" />
 
-<item itemtype="Connector" uid="Connector-290" startpinid="KeyPad-25-Pin4" endpinid="Node-38-1" pointList="-304,268,-304,296,-28,296,-28,100" />
+<item itemtype="Connector" uid="Connector-290" startpinid="KeyPad-25-Pin4" endpinid="Node-38-1" pointList="-308,268,-308,296,-28,296,-28,100" />
 
 <item itemtype="Connector" uid="Connector-317" startpinid="AudioOut-108-lPin" endpinid="m328 TQFP-1-PORTB4" pointList="120,-96,44,-96,44,0,4,0" />
 
 <item itemtype="Connector" uid="Connector-318" startpinid="AudioOut-108-rPin" endpinid="Ground-109-Gnd" pointList="120,-88,96,-88,96,-56" />
+
+<item itemtype="Connector" uid="Connector-267" startpinid="KeyPad-25-Pin6" endpinid="Node-36-1" pointList="-276,268,-276,280,-12,280,-12,100" />
 
 </circuit>
