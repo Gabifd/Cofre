@@ -730,10 +730,11 @@ void PASSWORD_change(void)
 }
 
 //Máquina de estados
-// ENTRADA     -> digita a senha. Enter vai para VERIFICA
+// ENTRADA     -> digita a senha. ENTER vai para VERIFICA. D vai para AJUSTE_HORA
 // VERIFICA    -> correta: ABERTO. Incorreta: tentativas -1 (3 erros: TRAVADO)
 // TRAVADO     -> ignora o teclado por LOCK_TIME segundos, depois volta para ENTRADA
 // ABERTO      -> A vai para NOVA_SENHA. ENTER fecha o cofre (volta para ENTRADA)
+// AJUSTE_HORA -> B soma hora, C soma minuto, D (ou ENTER) sai
 
 
 void STATE_handleEntrada(uint8_t pKey){
@@ -742,6 +743,11 @@ void STATE_handleEntrada(uint8_t pKey){
 	}
 	else if (pKey == KEY_ENTER){
 		gState = STATE_VERIFICA;
+	}
+	else if (pKey == KEY_ADJUST_TIME){
+		PASSWORD_clear();
+		gState = STATE_AJUSTE_HORA;
+		LCD_showAdjustTime();
 	}
 	else if (pKey <= 9){
 		PASSWORD_add(pKey);
@@ -818,6 +824,20 @@ void STATE_handleTravado(void){
 
 	gState = STATE_ENTRADA;
 	LCD_updatePassword();
+}
+
+void STATE_handleAjusteHora(uint8_t pKey){
+	if (pKey == KEY_HOUR_UP){
+		CLOCK_incHour();
+	}
+	else if (pKey == KEY_MIN_UP){
+		CLOCK_incMin();
+	}
+	else if (pKey == KEY_ADJUST_TIME || pKey == KEY_ENTER){
+		PASSWORD_clear();
+		gState = STATE_ENTRADA;
+		LCD_updatePassword();
+	}
 }
 
 //-----------------------------------------
