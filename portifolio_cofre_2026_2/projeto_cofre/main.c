@@ -733,6 +733,7 @@ void PASSWORD_change(void)
 // ENTRADA     -> digita a senha. Enter vai para VERIFICA
 // VERIFICA    -> correta: ABERTO. Incorreta: tentativas -1 (3 erros: TRAVADO)
 // TRAVADO     -> ignora o teclado por LOCK_TIME segundos, depois volta para ENTRADA
+// ABERTO      -> ENTER fecha o cofre (volta para ENTRADA)
 
 
 void STATE_handleEntrada(uint8_t pKey){
@@ -781,6 +782,18 @@ void STATE_handleVerifica(void){
 			gState = STATE_ENTRADA;
 			LCD_updatePassword();
 		}
+	}
+}
+
+void STATE_handleAberto(uint8_t pKey){
+	if (pKey == KEY_ENTER){
+		
+		PORTD &= ~(1 << PORTD0);
+		PORTD &= ~(1 << PORTD1);
+
+		PASSWORD_clear();
+		gState = STATE_ENTRADA;
+		LCD_updatePassword();
 	}
 }
 
