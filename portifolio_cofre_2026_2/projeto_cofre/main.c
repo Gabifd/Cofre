@@ -63,7 +63,7 @@ typedef enum {
 	STATE_ABERTO,           // Cofre aberto
 	STATE_NOVA_SENHA,       // Digitando uma senha nova
 	STATE_TRAVADO,          // Teclado bloqueado após 3 tentativas
-	STATE_AJUSTE_HORA       // Ajustando o relogio
+	STATE_AJUSTE_HORA       // Ajustando o relógio
 } SystemState;
 
 SystemState gState = STATE_ENTRADA;
@@ -549,6 +549,12 @@ void BUZZER_beep(uint16_t duration)
 	PORTB &= ~(1 << BUZZER_PIN);
 }
 
+void BUZZER_beepTriple(void){
+	for (uint8_t i = 0; i < 3; i++){
+		BUZZER_beep(300);
+		_delay_ms(100);
+	}
+}
 //-----------------------------------------
 // Bloqueia Programa por 30s depois de 3 tentativas.
 //-----------------------------------------
@@ -723,6 +729,70 @@ void PASSWORD_change(void)
 	
 }
 
+//Máquina de estados
+// ENTRADA     -> digita a senha. Enter vai para VERIFICA
+// VERIFICA    -> correta: ABERTO. Incorreta: tentativas -1 (3 erros: TRAVADO)
+// TRAVADO     -> ignora o teclado por LOCK_TIME segundos, depois volta para ENTRADA
+
+
+void STATE_handleEntrada(uint8_t pKey){
+	if (pKey == KEY_DELETE){
+		PASSWORD_delete();
+	}
+	else if (pKey == KEY_ENTER){
+		gState = STATE_VERIFICA;
+	}
+	else if (pKey <= 9){
+		PASSWORD_add(pKey);
+	}
+}
+
+void STATE_handleVerifica(void){
+	if (PASSWORD_check()){
+		gInvalidAttempts = 0;
+
+		LCD_showCorrectPassword();
+		BUZZER_beepTriple();
+
+		PASSWORD_clear();
+
+		PORTD |= (1 << PORTD0);
+		PORTD &= ~(1 << PORTD1);
+
+		gState = STATE_ABERTO;
+		LCD_showOpen();
+	}
+	else{
+		gInvalidAttempts++;
+
+		LCD_showWrongPassword();
+		BUZZER_beep(900);
+		_delay_ms(300);
+
+		PASSWORD_clear();
+
+		if (gInvalidAttempts >= MAX_ATTEMPTS){
+			gState = STATE_TRAVADO;
+		}
+		else{
+			LCD_showAttemptsLeft(MAX_ATTEMPTS - gInvalidAttempts);
+			_delay_ms(1500);
+
+			gState = STATE_ENTRADA;
+			LCD_updatePassword();
+		}
+	}
+}
+
+void STATE_handleTravado(void){
+	LCD_showSafeLocked();
+	_delay_ms(1500);
+
+	PASSWORD_lock();
+
+	gState = STATE_ENTRADA;
+	LCD_updatePassword();
+}
 
 //-----------------------------------------
 // PROGRAMA PRINCIPAL
