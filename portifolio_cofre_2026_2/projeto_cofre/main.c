@@ -16,6 +16,7 @@
 #include <xc.h>
 #include <stdint.h>
 #include <util/delay.h>
+#include "lcd_msg.h"
 #include <avr/eeprom.h> // Biblioteca que permite o cadastro da senha direto na EEPROM
 
 /* Funções da biblioteca EEPROM
@@ -429,24 +430,7 @@ uint8_t KEYPAD_read(void)
 
 void LCD_updatePassword(void)
 {
-	LCD_clear();
-	LCD_setCursor(0, 0);
-	LCD_writeString("Inserir Senha");
-
-	LCD_setCursor(1, 0);
-
-	// Mostra os numeros digitados
-	for (uint8_t i = 0; i < PASSWORD_SIZE; i++)
-	{
-		if (i < gPasswordCounter)
-		{
-			LCD_writeChar('0' + gInputPassword[i]);
-		}
-		else
-		{
-			LCD_writeChar(' ');
-		}
-	}
+	LCD_showEnterPassword(gInputPassword, gPasswordCounter);
 }
 
 //-----------------------------------------
@@ -556,17 +540,8 @@ void PASSWORD_lock(void)
 {
 	for (uint8_t seconds = LOCK_TIME; seconds > 0; seconds--)
 	{
-		LCD_clear();
-
-		LCD_setCursor(0, 0);
-		LCD_writeString("Teclado bloque");
-
-		LCD_setCursor(1, 0);
-		LCD_writeString("Aguarde: ");
-
-		LCD_writeChar('0' + seconds / 10);
-		LCD_writeChar('0' + seconds % 10);
-		LCD_writeString(" s");
+		// Tela "Teclado Bloq. / por X segundos" (lcd_msg.c)
+		LCD_showLocked(seconds);
 
 		_delay_ms(1000); //Espera 1 segundo
 	}
