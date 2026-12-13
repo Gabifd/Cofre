@@ -83,26 +83,61 @@ static void LCD_showScreen(const char *pMessage, const char *pLeftText){
 	LCD_updateClock();
 }
 
+//telas
 void LCD_showEnterPassword(const uint8_t *pDigits, uint8_t pCount){
 	char tText[LCD_MAX_DIGITS+ 1];
 
 	LCD_digitsToText(pDigits, pCount, tText);
-	LCD_showScreen("Inserir Senha", tText);
+	LCD_showScreen("Inserir senha", tText);
 }
 
 void LCD_showCorrectPassword(){
-	LCD_showScreen("Senha Correta", "");
+	LCD_showScreen("Senha correta", "");
 }
 
 void LCD_showWrongPassword() {
-	LCD_showScreen("Senha Incorreta", "");
+	LCD_showScreen("Senha incorreta", "");
+}
+
+void LCD_showAttemptsLeft(uint8_t pRemaining){
+	LCD_writeLine(0, "Tentativas");
+
+	LCD_setCursor(1, 0);
+	LCD_writeString("restantes: ");
+	LCD_writeChar('0' + pRemaining);
+	LCD_writeString("    ");
+}
+
+void LCD_showLocked(uint8_t pSeconds){
+	uint8_t tColumns =0;
+
+	LCD_writeLine(0, "Teclado Bloq.");
+	LCD_setCursor(1, 0);
+	LCD_writeString("por ");
+	tColumns = 4;
+	if(pSeconds >= 10) {
+		LCD_writeChar('0' + pSeconds / 10);
+		tColumns++;
+	}
+	LCD_writeChar('0' + pSeconds %10);
+	tColumns++;
+	LCD_writeString(" segundos");
+	tColumns += 9;
+	while(tColumns < LCD_COLUMNS) {
+		LCD_writeChar(' ');
+		tColumns++;
+	}
 }
 
 void LCD_showSafeLocked(){
-	LCD_writeLine(0, "Cofre Travado");
+	LCD_writeLine(0, "Cofre travado");
 	LCD_writeLine(1, "");
 }
 
 void LCD_showOpen() {
-	LCD_showScreen("Cofre Aberto", "");
+	LCD_showScreen("Cofre aberto", "");
+}
+
+void LCD_showAdjustTime(){
+	LCD_showScreen("Ajustar hora", "B:h C:min");
 }

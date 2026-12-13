@@ -25,4 +25,8 @@ void LCD_showCorrectPassword();
 void LCD_showWrongPassword();
 void LCD_showSafeLocked();
 void LCD_showOpen();
+void LCD_showAttemptsLeft(uint8_t pRemaining);
+void LCD_showLocked(uint8_t pSeconds);
+void LCD_showAdjustTime();
+
 #endif
