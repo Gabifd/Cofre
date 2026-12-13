@@ -590,6 +590,7 @@ uint8_t PASSWORD_readInput(uint8_t *pPassword, const char *pMessage)
 
 		if (tKey != NO_KEY)
 		{
+			BUZZER_beep(300);
 			if (tKey <= 9 && tCounter < PASSWORD_SIZE)
 			{
 				pPassword[tCounter] = tKey;
@@ -706,12 +707,10 @@ void PASSWORD_change(void)
 	);
 
 	LCD_clear();
-	LCD_writeString("Senhaalterada");
+	LCD_writeString("Senha alterada");
 	_delay_ms(1500);
 
 	PASSWORD_clear();
-	LCD_updatePassword();
-	
 }
 
 //Máquina de estados
