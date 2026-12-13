@@ -97,6 +97,12 @@
     <Compile Include="clock.h">
       <SubType>compile</SubType>
     </Compile>
+    <Compile Include="lcd_msg.c">
+      <SubType>compile</SubType>
+    </Compile>
+    <Compile Include="lcd_msg.h">
+      <SubType>compile</SubType>
+    </Compile>
     <Compile Include="main.c">
       <SubType>compile</SubType>
     </Compile>
