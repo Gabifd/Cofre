@@ -450,22 +450,7 @@ void LCD_updatePassword(void)
 	LCD_showEnterPassword(gInputPassword, gPasswordCounter);
 }
 
-//-----------------------------------------
-// Mensagem que aparece no LCD sobre as tentativas restantes de inserir a senha correta.
-//-----------------------------------------
-
-void LCD_showAttempts(uint8_t remaining)
-{
-	LCD_clear();
-
-	LCD_setCursor(0, 0);
-	LCD_writeString("Tentativas");
-
-	LCD_setCursor(1, 0);
-	LCD_writeString("Restantes ");
-
-	LCD_writeChar('0' + remaining);
-}
+// [GABI] Substitui a LCD_showAttempts pela LCD_showAttemptsLeft no lcd_msg.c
 
 //-----------------------------------------
 // ADICIONA NUMERO
@@ -870,93 +855,27 @@ int main(void)
 		{
 			BUZZER_beep(300); // 1 bip curto - Tecla pressionada
 			
-			// Tecla de apagar
-			if (tKey == KEY_DELETE)
-			{
-				PASSWORD_delete();
-			}
-			
-			// Tecla para alterar senha
-			else if (tKey == KEY_CHANGE)
-			{
-				PASSWORD_change();
-			}
-			
-			// Tecla ENTER
-			
-			else if (tKey == KEY_ENTER)
-			{
-				LCD_clear();
-
-				if (PASSWORD_check())
-				{
-					LCD_writeString("Senha correta");
-					_delay_ms(300);
-					LCD_clear();
-					LCD_writeString("CofreAberto");
-					PORTD |= (1 << PORTD0);
-					PORTD &= ~(1 << PORTD1);
-				
-				    for (uint8_t i = 0; i < 3; i++) // 3 bips curto para senha correta
-				    {
-					    BUZZER_beep(300);
-					    _delay_ms(100);
-				    }
-					
-				}
-				else
-				{
-					// Incrementa tentativas incorretas
-					gInvalidAttempts++;
-					
-					LCD_writeString("Senha incorreta");
-					
-					BUZZER_beep(900); // Bip longo para senha incorreta
-					
-					//PORTD |= (1 << PORTD1);
-					//PORTD &= ~(1 << PORTD0);
-					
-					_delay_ms(300);
-					
-					        // Verifica se atingiu o limite
-					        if (gInvalidAttempts >= MAX_ATTEMPTS)
-					        {
-						        PASSWORD_lock();
-					        }
-					        else
-					        {
-						        // Mostra tentativas restantes
-						        LCD_showAttempts(MAX_ATTEMPTS - gInvalidAttempts);
-
-						        _delay_ms(100);
-					        }
-				        }
-						
-				_delay_ms(1500);
-
-				// Desliga os LEDs
-				PORTD &= ~(1 << PORTD0);
-				PORTD &= ~(1 << PORTD1);
-
-				PASSWORD_clear();
-
-				LCD_updatePassword();
+			switch (gState){
+				case STATE_ENTRADA:     STATE_handleEntrada(tKey);    break;
+				case STATE_ABERTO:      STATE_handleAberto(tKey);     break;
+				case STATE_AJUSTE_HORA: STATE_handleAjusteHora(tKey); break;
+				default: break;
 			}
 
-			// Teclas numericas
-			else if (tKey <= 9)
-			{
-				PASSWORD_add(tKey);
-			}
-
-			// Aguarda a tecla ser solta
-			while (KEYPAD_read() != NO_KEY)
-			{
+			while (KEYPAD_read() != NO_KEY){
 				_delay_ms(10);
 			}
-
 			_delay_ms(30);
 		}
-		LCD_updateClock();
+
+		if (gState == STATE_VERIFICA){
+			STATE_handleVerifica();
+		}
+		else if (gState == STATE_TRAVADO){
+			STATE_handleTravado();
+		}
+		else{
+			LCD_updateClock();
+		}
 	}
 }
