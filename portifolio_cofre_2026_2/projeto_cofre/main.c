@@ -17,6 +17,8 @@
 #include <stdint.h>
 #include <util/delay.h>
 #include "lcd_msg.h"
+#include <avr/interrupt.h>
+#include "clock.h"
 #include <avr/eeprom.h> // Biblioteca que permite o cadastro da senha direto na EEPROM
 
 /* Funções da biblioteca EEPROM
@@ -719,7 +721,11 @@ int main(void)
 
 	LCD_config();
 	
+	CLOCK_config();
+		
 	PASSWORD_load();
+	
+	sei();
 
 	LCD_updatePassword();
 
@@ -820,5 +826,6 @@ int main(void)
 
 			_delay_ms(30);
 		}
+		LCD_updateClock();
 	}
 }
