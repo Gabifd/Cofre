@@ -39,6 +39,9 @@ eeprom_update_block()	Atualiza um conjunto de bytes
 #define NO_KEY     255
 #define KEY_CHANGE 10  // Tecla A: alterar senha
 #define KEY_CANCEL 15  // Tecla C: cancelar operação
+#define KEY_HOUR_UP 11  //Soma 1 hora no ajuste de tempo
+#define KEY_MIN_UP 12  //Soma 1 minuto no ajuste de tempo
+#define KEY_ADJUST_TIME 15  //
 
 // Pinos do LCD
 #define LCD_RS PD2
@@ -52,6 +55,18 @@ eeprom_update_block()	Atualiza um conjunto de bytes
 
 // Define bloquei de 30s caso 3 tentativas sejam atingidas (senha incorreta)
 #define LOCK_TIME 30
+
+//Estados da máquina de estados do cofre
+typedef enum {
+	STATE_ENTRADA,          // Digitando a senha
+	STATE_VERIFICA,         // Conferindo a senha
+	STATE_ABERTO,           // Cofre aberto
+	STATE_NOVA_SENHA,       // Digitando uma senha nova
+	STATE_TRAVADO,          // Teclado bloqueado após 3 tentativas
+	STATE_AJUSTE_HORA       // Ajustando o relogio
+} SystemState;
+
+SystemState gState = STATE_ENTRADA;
 
 //Declara variavel que armazena a quantidade de tentativas (senha incorreta)
 uint8_t gInvalidAttempts = 0;
