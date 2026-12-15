@@ -80,7 +80,7 @@ uint8_t EEMEM gEepromPassword[PASSWORD_SIZE];
 // Identificador para verificar se a EEPROM foi inicializada
 uint8_t EEMEM gEepromMarker;
 
-#define EEPROM_MARKER 0xA5
+#define EEPROM_MARKER 0xA5 //Valor de comparação que verifica se EPROM foi inicializada (TRUE = INICIALIZADA; FALSE  = NÃO INICIALIZADA)
 
 
 // Senha cadastrada
@@ -90,7 +90,7 @@ uint8_t gPassword[PASSWORD_SIZE];
 // Senha digitada
 uint8_t gInputPassword[PASSWORD_SIZE];
 
-uint8_t gPasswordCounter = 0;
+uint8_t gPasswordCounter = 0; //Conta a quantidade de carcteres da senha já foram inseridos
 
 
 // Mapeamento do teclado
@@ -108,23 +108,23 @@ const uint8_t gKeypad[4][4] =
 
 void PASSWORD_load(void)
 {
-	uint8_t tValid = 1;
+	uint8_t tValid = 1;  //Dados validos??
 
-	// Verifica se a EEPROM já foi inicializada
-	if (eeprom_read_byte(&gEepromMarker) != EEPROM_MARKER)
+	// Verifica se a EEPROM já foi inicializada -> Valor de gEepromMarker diferente EEPROM_MARKER (valor padrão) então valor invalido.
+	if (eeprom_read_byte(&gEepromMarker) != EEPROM_MARKER) //eeeprom_read_byte -> função leitura do byte da EPROM; &gEepromMarker -> Endereço da variavel  gEepromMarker na EPROM
 	{
 		tValid = 0;
 	}
 	else
 	{
-		// Carrega a senha da EEPROM para a RAM
+		// eeprom_read_block Carrega a senha da EEPROM para a RAM 
 		eeprom_read_block(
-		gPassword,
-		gEepromPassword,
-		PASSWORD_SIZE
+		gPassword, //Endereço da variavel na RAM que recebe a senha
+		gEepromPassword, //Endereço inicial dos dados na EPROM
+		PASSWORD_SIZE //Quantidade de bytes que serão copiados
 		);
 
-		// Verifica se todos os valores são dígitos válidos
+		// Verifica se todos os valores são dígitos válidos (senha cotem valor de 1 a 9 apenas)
 		for (uint8_t i = 0; i < PASSWORD_SIZE; i++)
 		{
 			if (gPassword[i] > 9)
@@ -142,16 +142,17 @@ void PASSWORD_load(void)
 
 		for (uint8_t i = 0; i < PASSWORD_SIZE; i++)
 		{
-			gPassword[i] = tDefaultPassword[i];
+			gPassword[i] = tDefaultPassword[i]; // Copia a senha padão para a variavel da RAM
 		}
 
-		eeprom_update_block(
-		gPassword,
-		gEepromPassword,
-		PASSWORD_SIZE
+		eeprom_update_block( //Atualiza o valor da RAM na EPROM
+		gPassword, //Endereço RAM
+		gEepromPassword, //Endereço EPROM
+		PASSWORD_SIZE //Quantidade de bytes que serão copiados
 		);
 
-		eeprom_update_byte(&gEepromMarker, EEPROM_MARKER);
+		//Grava byte na memoria EPROM (Eprom já inicializada)
+		eeprom_update_byte(&gEepromMarker, EEPROM_MARKER); // eeprom_update_byte(endereco, valor);
 	}
 }
 
@@ -159,16 +160,16 @@ void PASSWORD_load(void)
 // LCD - ENVIO DE 4 BITS
 //-----------------------------------------
 
-void LCD_write4bits(uint8_t pData)
+void LCD_write4bits(uint8_t pData) // recebe 8 bits mas trabalha apenas com os 4bits inferiores
 {
-	// Limpa os pinos D4, D5, D6 e D7
+	// Limpa os pinos D4, D5, D6 e D7 - Qualquer residuo de informação é limpado
 	PORTD &= ~(1 << PORTD4);
 	PORTD &= ~(1 << PORTD5);
 	PORTD &= ~(1 << PORTD6);
 	PORTD &= ~(1 << PORTD7);
 
 	// Envia o bit 0 para D4
-	if (pData & 0x01)
+	if (pData & 0x01) //se bit 0 de pData for 1 coloca o PD4 em 1 (assim funciona a transmissão)
 	PORTD |= (1 << PORTD4);
 
 	// Envia o bit 1 para D5
@@ -196,24 +197,26 @@ void LCD_write4bits(uint8_t pData)
 // LCD - ENVIO DE COMANDOS E CARACTERES
 //-----------------------------------------
 
-void LCD_send(uint8_t pData, uint8_t pRS)
+//Organiza o envio do byte completo (pData: dado ou comando que será enviado ao LCD) (pRS define se é caractere ou dado enviado)
+void LCD_send(uint8_t pData, uint8_t pRS) //Ex. LCD_send('A', 1); pRs com caracter
 {
-	// RS = 0: comando
-	// RS = 1: caractere
+	//RS (Register Select) determina como o LCD deve interpretar os dados recebidos.
+	// RS = 0: comando - Limpar o display e posicionar cursor
+	// RS = 1: caractere -  Letra, numero... para exibir
 
 	if (pRS)
 	PORTD |= (1 << LCD_RS);
 	else
 	PORTD &= ~(1 << LCD_RS);
 
-	// Envia os quatro bits mais significativos
+	// Envia os quatro bits mais significativos - Devido comunicação 4bits
 	LCD_write4bits(pData >> 4);
 
-	// Envia os quatro bits menos significativos
+	// Envia os quatro bits menos significativos - Devido comunicação 4bits
 	LCD_write4bits(pData & 0x0F);
 
-	if (pData == 0x01 || pData == 0x02)
-	_delay_ms(2);
+	if (pData == 0x01 || pData == 0x02) //Verifica se comando corresponde 0x01	Limpar o display; 0x02	Retornar o cursor à posição inicial
+	_delay_ms(2); //Espera um pouco pois esses comandos exigem um tempo para serem executados
 }
 
 
@@ -379,7 +382,7 @@ uint8_t KEYPAD_read(void)
 		else
 		DDRC |= (1 << DDC3);
 
-		// Linha selecionada em nivel baixo
+		// Linha selecionada em nivel baixo ( se botão pressionado PBX 0V )
 		PORTC &= ~(1 << PORTC0);
 		PORTC &= ~(1 << PORTC1);
 		PORTC &= ~(1 << PORTC2);
@@ -390,8 +393,9 @@ uint8_t KEYPAD_read(void)
 		// Leitura das colunas
 		tColumns = PINB;
 
-		if (!(tColumns & (1 << PINB0)))
+		if (!(tColumns & (1 << PINB0))) //Se PBX em 0V -> coluna selecionada
 		{
+			// Todas as linhas como entradas
 			DDRC &= ~(1 << DDC0);
 			DDRC &= ~(1 << DDC1);
 			DDRC &= ~(1 << DDC2);
@@ -431,7 +435,7 @@ uint8_t KEYPAD_read(void)
 		}
 	}
 
-	// Todas as linhas em alta impedancia
+	// Todas as linhas em alta impedancia - linhas como entradas
 	DDRC &= ~(1 << DDC0);
 	DDRC &= ~(1 << DDC1);
 	DDRC &= ~(1 << DDC2);
