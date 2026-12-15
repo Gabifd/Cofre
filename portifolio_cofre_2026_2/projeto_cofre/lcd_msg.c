@@ -5,29 +5,31 @@
  *  Author: Gabrieli
  */ 
 
+//Implementação das mensagens, organização das 16 exibição da hora
+
 #include <xc.h>
 #include "lcd_msg.h"
 #include "clock.h"
 
-#define LCD_COLUMNS         16
-#define LCD_CLOCK_COLUMN    11
-#define LCD_MAX_DIGITS      6
+#define LCD_COLUMNS         16									//Quantidade
+#define LCD_CLOCK_COLUMN    11									//Inicial
+#define LCD_MAX_DIGITS      6									//Maximo senha
 
-static uint8_t gShownHours   = 255;
-static uint8_t gShownMinutes = 255;
+static uint8_t gShownHours   = 255;								//acessivel apenas nesse arquivo
+static uint8_t gShownMinutes = 255;								//255 não valido para o relogio -> Hh atual != 255= força exibição
 
 // FUNCOES AUXILIARES
 
 void LCD_writeLine(uint8_t pRow, const char *pText){
-	uint8_t tColumn=0;
+	uint8_t tColumn=0;											//Contador de colunas
+	LCD_setCursor(pRow, 0);										//Cursor no inicio
 	
-	LCD_setCursor(pRow, 0);
-	while(*pText && tColumn <LCD_COLUMNS){
-		LCD_writeChar(*pText);
+	while(*pText && tColumn <LCD_COLUMNS){						//Há caracteres e n° col. escritas < 16
+		LCD_writeChar(*pText);									//Escreve car., avança cursor, incrementa coluna
 		pText++;
 		tColumn++;
 	}
-	while(tColumn < LCD_COLUMNS){
+	while(tColumn < LCD_COLUMNS){								//restante espaços com ' '
 		LCD_writeChar(' ');
 		tColumn++;
 	}
@@ -35,16 +37,18 @@ void LCD_writeLine(uint8_t pRow, const char *pText){
 
 //Converter os dígitos de 0 a 9 em texto
 
-static void LCD_digitsToText(const uint8_t *pDigits, uint8_t pCount, char *pText){
+static void LCD_digitsToText(const uint8_t *pDigits, uint8_t pCount, char *pText){			//endereço vet dos n° digitados, n° de num. ja digitados, vetor string
 	uint8_t i;
 	
 	for(i=0; i< pCount && i< LCD_MAX_DIGITS; i++){
-		pText[i] = '0' + pDigits[i];
+		pText[i] = '0' + pDigits[i];							//usa-se a tabela ASCII
 	}
 	pText[i] = '\0';
 }
 
+
 //Atualizar hora e minuto
+
 void LCD_updateClock(){
 	uint8_t tHours= CLOCK_getHours();
 	uint8_t tMinutes= CLOCK_getMinutes();
@@ -52,26 +56,27 @@ void LCD_updateClock(){
 	if(tHours == gShownHours && tMinutes == gShownMinutes){
 		return;
 	}
-	gShownHours   = tHours;
+	
+	gShownHours   = tHours;										//Atualização dos valores armazenados
 	gShownMinutes = tMinutes;
 
-	LCD_setCursor(1, LCD_CLOCK_COLUMN);
-	LCD_writeChar('0' + tHours /10);
-	LCD_writeChar('0' + tHours %10);
+	LCD_setCursor(1, LCD_CLOCK_COLUMN);							//Linha 2, coluna 11
+	LCD_writeChar('0' + tHours /10);							//Resul. divisão inteira -> 1° dig.
+	LCD_writeChar('0' + tHours %10);							//Resto div. -> 2° dig.
 	LCD_writeChar(':');
 	LCD_writeChar('0' + tMinutes /10);
 	LCD_writeChar('0' + tMinutes % 10);
 }
 
 //Tela padrão
-static void LCD_showScreen(const char *pMessage, const char *pLeftText){
+static void LCD_showScreen(const char *pMessage, const char *pLeftText){		//	Text 1° linha, Text<-2° linha
 	uint8_t tColumn = 0;
 
 	LCD_writeLine(0, pMessage);
 	LCD_setCursor(1, 0);
 	
-	while(*pLeftText && tColumn < LCD_CLOCK_COLUMN) {
-		LCD_writeChar(*pLeftText);
+	while(*pLeftText && tColumn < LCD_CLOCK_COLUMN) {							//Limitado a 11 carac.
+		LCD_writeChar(*pLeftText);												
 		pLeftText++;
 		tColumn++;
 	}
@@ -79,13 +84,15 @@ static void LCD_showScreen(const char *pMessage, const char *pLeftText){
 		LCD_writeChar(' ');
 		tColumn++;
 	}
-	gShownHours= 255;                 
+	gShownHours= 255;															//Força atualização relógio
 	LCD_updateClock();
 }
 
 //telas
+
+//Digitação senha
 void LCD_showEnterPassword(const uint8_t *pDigits, uint8_t pCount){
-	char tText[LCD_MAX_DIGITS + 1];
+	char tText[LCD_MAX_DIGITS + 1];												//vet de char com 6+1 posições
 
 	LCD_clear();
 
@@ -94,14 +101,14 @@ void LCD_showEnterPassword(const uint8_t *pDigits, uint8_t pCount){
 }
 
 void LCD_showCorrectPassword(){
-	LCD_showScreen("Senha correta", "");
+	LCD_showScreen("Senha correta", "");				//Linha inferior ' ' e hhora
 }
 
 void LCD_showWrongPassword() {
 	LCD_showScreen("Senha incorreta", "");
 }
 
-void LCD_showAttemptsLeft(uint8_t pRemaining){
+void LCD_showAttemptsLeft(uint8_t pRemaining){			//Função na main STATE_handleVerifica()
 	LCD_writeLine(0, "Tentativas");
 
 	LCD_setCursor(1, 0);
@@ -117,7 +124,7 @@ void LCD_showLocked(uint8_t pSeconds){
 	LCD_setCursor(1, 0);
 	LCD_writeString("por ");
 	tColumns = 4;
-	if(pSeconds >= 10) {
+	if(pSeconds >= 10) {								//Evita mostrar 0 desnecessário antes de n°<10
 		LCD_writeChar('0' + pSeconds / 10);
 		tColumns++;
 	}
