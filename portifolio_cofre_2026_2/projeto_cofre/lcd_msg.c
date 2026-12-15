@@ -39,7 +39,7 @@ static void LCD_digitsToText(const uint8_t *pDigits, uint8_t pCount, char *pText
 	uint8_t i;
 	
 	for(i=0; i< pCount && i< LCD_MAX_DIGITS; i++){
-		pText[i] = '\0' + pDigits[i];
+		pText[i] = '0' + pDigits[i];
 	}
 	pText[i] = '\0';
 }
@@ -85,10 +85,12 @@ static void LCD_showScreen(const char *pMessage, const char *pLeftText){
 
 //telas
 void LCD_showEnterPassword(const uint8_t *pDigits, uint8_t pCount){
-	char tText[LCD_MAX_DIGITS+ 1];
+	char tText[LCD_MAX_DIGITS + 1];
+
+	LCD_clear();
 
 	LCD_digitsToText(pDigits, pCount, tText);
-	LCD_showScreen("Inserir senha", tText);
+	LCD_showScreen("Inserir Senha", tText);
 }
 
 void LCD_showCorrectPassword(){
@@ -139,5 +141,5 @@ void LCD_showOpen() {
 }
 
 void LCD_showAdjustTime(){
-	LCD_showScreen("Ajustar hora", "B:h C:min");
+	LCD_showScreen("Ajustar hora", "B:h D:min");
 }
