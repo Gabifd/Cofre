@@ -7,7 +7,7 @@
 
 //Implementação das mensagens, organização das 16 exibição da hora
 
-#include <xc.h>
+#include <xc.h> 
 #include "lcd_msg.h"
 #include "clock.h"
 
@@ -20,7 +20,7 @@ static uint8_t gShownMinutes = 255;								//255 não valido para o relogio -> Hh
 
 // FUNCOES AUXILIARES
 
-void LCD_writeLine(uint8_t pRow, const char *pText){
+void LCD_writeLine(uint8_t pRow, const char *pText){			//Usado em LCD_showScreen, LCD_showAttemptsLeft, LCD_showLocked e LCD_showSafeLocked
 	uint8_t tColumn=0;											//Contador de colunas
 	LCD_setCursor(pRow, 0);										//Cursor no inicio
 	
@@ -35,13 +35,13 @@ void LCD_writeLine(uint8_t pRow, const char *pText){
 	}
 }
 
-//Converter os dígitos de 0 a 9 em texto
+//Converter os dígitos de 0 a 9 em texto (num. e caracter -> representações diferentes na memória)
 
-static void LCD_digitsToText(const uint8_t *pDigits, uint8_t pCount, char *pText){			//endereço vet dos n° digitados, n° de num. ja digitados, vetor string
+static void LCD_digitsToText(const uint8_t *pDigits, uint8_t pCount, char *pText){		//PONTEIRO vet dos n° digitados(gInputPassword), n° de digitos a convert., vetor com n° convert.
 	uint8_t i;
 	
 	for(i=0; i< pCount && i< LCD_MAX_DIGITS; i++){
-		pText[i] = '0' + pDigits[i];							//usa-se a tabela ASCII
+		pText[i] = '0' + pDigits[i];							//usa-se a tabela ASCII: 0=48, se pDigit=2, dá 50 que representa o 2
 	}
 	pText[i] = '\0';
 }
@@ -69,7 +69,7 @@ void LCD_updateClock(){
 }
 
 //Tela padrão genérica
-static void LCD_showScreen(const char *pMessage, const char *pLeftText){		//	Text 1° linha, Text<-2° linha
+static void LCD_showScreen(const char *pMessage, const char *pLeftText){		//	Text 1° linha, Text<-2° linha (LCD_showEnterPassword, LCD_showCorrectPassword, LCD_showWrongPassword, e outras)
 	uint8_t tColumn = 0;
 
 	LCD_writeLine(0, pMessage);
@@ -108,7 +108,7 @@ void LCD_showWrongPassword() {
 	LCD_showScreen("Senha incorreta", "");
 }
 
-void LCD_showAttemptsLeft(uint8_t pRemaining){			//Função na main STATE_handleVerifica()
+void LCD_showAttemptsLeft(uint8_t pRemaining){			//Função na main STATE_Verifica()
 	LCD_writeLine(0, "Tentativas");
 
 	LCD_setCursor(1, 0);
@@ -117,7 +117,7 @@ void LCD_showAttemptsLeft(uint8_t pRemaining){			//Função na main STATE_handleVe
 	LCD_writeString("    ");
 }
 
-void LCD_showLocked(uint8_t pSeconds){
+void LCD_showLocked(uint8_t pSeconds){					//Mostra contagem regressiva
 	uint8_t tColumns =0;
 
 	LCD_writeLine(0, "Teclado Bloq.");

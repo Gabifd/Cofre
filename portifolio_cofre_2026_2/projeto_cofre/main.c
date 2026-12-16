@@ -64,7 +64,7 @@ typedef enum {				//Define constantes para operações
 	STATE_NOVA_SENHA,       // Digitando uma senha nova
 	STATE_TRAVADO,          // Teclado bloqueado após 3 tentativas
 	STATE_AJUSTE_HORA       // Ajustando o relógio
-} SystemState;
+} SystemState;				//Tipo variavel
 
 SystemState gState = STATE_ENTRADA;				//Guarda estado sistema
 
