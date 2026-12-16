@@ -57,16 +57,16 @@ eeprom_update_block()	Atualiza um conjunto de bytes
 #define LOCK_TIME 30
 
 //Estados da máquina de estados do cofre
-typedef enum {
-	STATE_ENTRADA,          // Digitando a senha
+typedef enum {				//Define constantes para operações
+	STATE_ENTRADA,          // Aguarda digitar, deletar e/ou confirmar a senha
 	STATE_VERIFICA,         // Conferindo a senha
-	STATE_ABERTO,           // Cofre aberto
+	STATE_ABERTO,           // Cofre aberto: fechar ou alterar senha
 	STATE_NOVA_SENHA,       // Digitando uma senha nova
 	STATE_TRAVADO,          // Teclado bloqueado após 3 tentativas
 	STATE_AJUSTE_HORA       // Ajustando o relógio
 } SystemState;
 
-SystemState gState = STATE_ENTRADA;
+SystemState gState = STATE_ENTRADA;				//Guarda estado sistema
 
 //Declara variavel que armazena a quantidade de tentativas (senha incorreta)
 uint8_t gInvalidAttempts = 0;
@@ -712,7 +712,7 @@ void PASSWORD_change(void)
 
 	LCD_clear();
 	LCD_writeString("Senha alterada");
-	_delay_ms(1500);
+	_delay_ms(1500);	
 
 	PASSWORD_clear();
 }
@@ -722,15 +722,15 @@ void PASSWORD_change(void)
 // VERIFICA    -> correta: ABERTO. Incorreta: tentativas -1 (3 erros: TRAVADO)
 // TRAVADO     -> ignora o teclado por LOCK_TIME segundos, depois volta para ENTRADA
 // ABERTO      -> A vai para NOVA_SENHA. ENTER fecha o cofre (volta para ENTRADA)
-// AJUSTE_HORA -> B soma hora, C soma minuto, D (ou ENTER) sai
+// AJUSTE_HORA -> B soma hora, D soma minuto, G ou ENTER sai
 
 
 void STATE_handleEntrada(uint8_t pKey){
-	if (pKey == KEY_DELETE){
+	if (pKey == KEY_DELETE){							//pKey-> estado da tecla pressionada
 		PASSWORD_delete();
 	}
 	else if (pKey == KEY_ENTER){
-		gState = STATE_VERIFICA;
+		gState = STATE_VERIFICA;						//Altera o estado, verificação por STATE_handleVerifica()
 	}
 	else if (pKey == KEY_ADJUST_TIME){
 		PASSWORD_clear();
@@ -743,16 +743,13 @@ void STATE_handleEntrada(uint8_t pKey){
 }
 
 void STATE_handleVerifica(void){
-	if (PASSWORD_check()){
+	if (PASSWORD_check()){							//PASSWORD_check()-> V se digitado=senha
 		gInvalidAttempts = 0;
 
 		LCD_showCorrectPassword();
 		BUZZER_beepTriple();
 
 		PASSWORD_clear();
-
-		PORTD |= (1 << PORTD0);
-		PORTD &= ~(1 << PORTD1);
 
 		gState = STATE_ABERTO;
 		LCD_showOpen();
@@ -779,6 +776,7 @@ void STATE_handleVerifica(void){
 	}
 }
 
+//Quando cofre já está aberto
 void STATE_handleAberto(uint8_t pKey){
 	if (pKey == KEY_CHANGE){
 		gState = STATE_NOVA_SENHA;
@@ -794,9 +792,6 @@ void STATE_handleAberto(uint8_t pKey){
 		LCD_showOpen();
 	}
 	else if (pKey == KEY_ENTER){
-		
-		PORTD &= ~(1 << PORTD0);
-		PORTD &= ~(1 << PORTD1);
 
 		PASSWORD_clear();
 		gState = STATE_ENTRADA;
@@ -814,14 +809,14 @@ void STATE_handleTravado(void){
 	LCD_updatePassword();
 }
 
-void STATE_handleAjusteHora(uint8_t pKey){
-	if (pKey == KEY_HOUR_UP){
+void STATE_handleAjusteHora(uint8_t pKey){	
+	if (pKey == KEY_HOUR_UP){										//Tecla B
 		CLOCK_incHour();
 	}
-	else if (pKey == KEY_MIN_UP){
+	else if (pKey == KEY_MIN_UP){									//Tecla D
 		CLOCK_incMin();
 	}
-	else if (pKey == KEY_ADJUST_TIME || pKey == KEY_ENTER){
+	else if (pKey == KEY_ADJUST_TIME || pKey == KEY_ENTER){			//Tecla C ou Enter
 		PASSWORD_clear();
 		gState = STATE_ENTRADA;
 		LCD_updatePassword();
@@ -853,10 +848,10 @@ int main(void)
 		tKey = KEYPAD_read();
 		
 
-		if (tKey != NO_KEY)
+		if (tKey != NO_KEY)																//NO_KEY=255
 		
 		{
-			BUZZER_beep(300); // 1 bip curto - Tecla pressionada
+			BUZZER_beep(300);															// 1 bip curto - Tecla pressionada
 			
 			switch (gState){
 				case STATE_ENTRADA:     STATE_handleEntrada(tKey);    break;
@@ -865,7 +860,7 @@ int main(void)
 				default: break;
 			}
 
-			while (KEYPAD_read() != NO_KEY){
+			while (KEYPAD_read() != NO_KEY){											//Tecla mantida pressionada não interpretada como varias entradas	
 				_delay_ms(10);
 			}
 			_delay_ms(30);

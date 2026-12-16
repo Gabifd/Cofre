@@ -43,7 +43,7 @@ ISR(TIMER0_COMPA_vect){					//Interrupção do TIMER0 (comparação bem-sucedida ent
 void CLOCK_config(){
 	TCCR0A=(1<<WGM01)|(0<<WGM00);							//WGM -> Modo CTC (contador reinicia ao atingir o valor OCR0A)
 	TCCR0B=(0<<WGM02)|(0<<CS02)|(1<<CS01)|(1<<CS00);		//CS0 -> Prescaler em 64:  ftimer = F_CPU/prescaler: 250k pulsos/sec
-	OCR0A = 249;											//0 a 249 -> T= 250/250k = 1ms
+	OCR0A = 249;											//Conta de 0 a 249(250pulsos) -> T= 250/250k = 1ms 1 interrupção
 	TIMSK0=(1<<OCIE0A);										//Habilita interrupção de comparação do canal A do Timer0 -> ISR
 }
 

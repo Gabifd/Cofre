@@ -14,7 +14,7 @@
 #define LCD_COLUMNS         16									//Quantidade
 #define LCD_CLOCK_COLUMN    11									//Inicial
 #define LCD_MAX_DIGITS      6									//Maximo senha
-
+    
 static uint8_t gShownHours   = 255;								//acessivel apenas nesse arquivo
 static uint8_t gShownMinutes = 255;								//255 não valido para o relogio -> Hh atual != 255= força exibição
 
@@ -53,7 +53,7 @@ void LCD_updateClock(){
 	uint8_t tHours= CLOCK_getHours();
 	uint8_t tMinutes= CLOCK_getMinutes();
 
-	if(tHours == gShownHours && tMinutes == gShownMinutes){
+	if(tHours == gShownHours && tMinutes == gShownMinutes){		//hh não é mostrada repetidamente cada vez que o programa chama a função se a hh do clock é igual
 		return;
 	}
 	
@@ -68,7 +68,7 @@ void LCD_updateClock(){
 	LCD_writeChar('0' + tMinutes % 10);
 }
 
-//Tela padrão
+//Tela padrão genérica
 static void LCD_showScreen(const char *pMessage, const char *pLeftText){		//	Text 1° linha, Text<-2° linha
 	uint8_t tColumn = 0;
 
@@ -91,7 +91,7 @@ static void LCD_showScreen(const char *pMessage, const char *pLeftText){		//	Tex
 //telas
 
 //Digitação senha
-void LCD_showEnterPassword(const uint8_t *pDigits, uint8_t pCount){
+void LCD_showEnterPassword(const uint8_t *pDigits, uint8_t pCount){	
 	char tText[LCD_MAX_DIGITS + 1];												//vet de char com 6+1 posições
 
 	LCD_clear();
